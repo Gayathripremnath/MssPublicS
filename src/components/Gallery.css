@@ -73,10 +73,10 @@
 
 /* Grid */
 .gallery-grid {
-  column-count: 3;
-  column-gap: 25px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
 }
-
 .gallery-card {
   break-inside: avoid;
   margin-bottom: 25px;

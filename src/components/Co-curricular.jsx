@@ -7,6 +7,10 @@ import eng from '../assets/eng.jpg';
 import pta from '../assets/44001.jpg';
 import sci from '../assets/04.jpg';
 import nat from '../assets/img4.jpg';
+import pro1 from '../assets/program1.jpg'
+import pro2 from '../assets/program2.jpeg'
+import pro3 from '../assets/program3.jpg'
+import pro4 from '../assets/program4.jpeg'
 
 const CoCurricular = () => {
   // Modal State tracking
@@ -31,21 +35,21 @@ const CoCurricular = () => {
       title: 'Co-Curricular Activities',
       shortDesc: 'M.S.S. Public School follows a holistic approach towards co-curricular activities. We aim at the all round personality development of learners...',
       fullDesc: 'M.S.S. Public School follows a holistic approach towards co-curricular activities. We aim at the all round personality development of learners, ensuring equal importance for co-curricular setups alongside core curriculums. From art, crafts, music, debating platforms to national canvas talent shows, we hone individual skills.',
-      image: co1  
+      image: pro2 
     },
     {
       id: 'magazine-activity',
       title: 'Magazine & Creative Outlets',
       shortDesc: 'School magazine and class magazines are releasing every year. It provides ample opportunities for the students to showcase their creative and imaginative ideas...',
       fullDesc: 'School magazine and class magazines are releasing every year. It provides ample opportunities for the students to showcase their creative and imaginative ideas across prose, drawings, self-written Malayalam, English, Arabic poetry lines, and local socio-scientific columns.',
-      image: mag 
+      image: pro1 
     },
     {
       id: 'english-skills',
       title: 'Special Program for English Communication',
       shortDesc: 'A number of novel and innovative programmes, for enhancing the English speaking skills, are introduced in the school. We are availing service of native speakers...',
       fullDesc: 'A number of novel and innovative programmes, for enhancing the English speaking skills, are introduced across all standards. We are availing curated training systems, group speech activities, communication drills, and specialized native speaker standard interaction setups to foster global fluency from primary batches onwards.',
-      image: eng
+      image: pro4
     },
     {
       id: 'pta-body',
@@ -59,7 +63,7 @@ const CoCurricular = () => {
       title: 'Science Club in collaboration with Planetarium',
       shortDesc: 'An innovative science lab is set up in the campus in collaboration with Regional Science Centre Kozhikode. It provides opportunities for students...',
       fullDesc: 'An innovative science lab framework is set up inside our campus grounds in direct collaborative tie-ups with Regional Science Centre Kozhikode. It provides highly immersive, rich opportunities for the student groups to perform space trackers, robotech modules, and custom physics engineering innovations.',
-      image: sci
+      image: pro3
     },
     {
       id: 'nature-conservation',

@@ -90,7 +90,8 @@ const Faculty = () => {
     { id: "54", name: "Jesitha. N. K", role: "K.G.T" },
     { id: "55", name: "Senha N", role: "K.G.T" },
     { id: "56", name: "Kavyasree V. V", role: "K.G.T" },
-    { id: "57", name: "Bindumol. T", role: "Librarian" }
+    { id: "57", name: "Subitha B S", role: "K.G.T" },
+    { id: "58", name: "Bindumol. T", role: "Librarian" }
   ];
 
   // 3. Non-Teaching & Contract Staff List

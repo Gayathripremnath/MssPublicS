@@ -47,7 +47,8 @@ const Students = () => {
   { slNo: 32, teacher: "SENHA", classCharge: "KG II A" },
   { slNo: 33, teacher: "KAVYASREE V V", classCharge: "KG II B" },
   { slNo: 34, teacher: "JESITHA N K", classCharge: "KG I A" },
-  { slNo: 35, teacher: "ASWATHI K M", classCharge: "KG I B" }
+  { slNo: 35, teacher: "ASWATHI K M", classCharge: "KG I B" },
+  { slNo: 36, teacher: "SUBITHA B S", classCharge: "KG I C"}
 ];
 
   const feeHeaders = ["CLASS", "1ST INSTALLMENT", "2ND INSTALLMENT", "TOTAL"];

@@ -125,7 +125,7 @@ const Faculty = () => {
     <div className="faculty-container">
       <div className="faculty-hero">
         <div className="hero-overlay">
-          <span>Academic Year 2025 - 2026</span>
+          <span>Academic Year 2026 - 2027</span>
           <h1>Our Faculty & Staff</h1>
         
         </div>
@@ -253,7 +253,7 @@ const Faculty = () => {
                     <tbody>
                       <tr><td>Office Superintendent</td><td className="align-right bold-pay">42,000 - 60,000</td></tr>
                       <tr><td>Clerk / Accountant</td><td className="align-right bold-pay">13,000 - 25,000</td></tr>
-                      <tr><td>Class IV Staff</td><td className="align-right bold-pay">7,500 - 15,000</td></tr>
+                      <tr><td>Class IV Staff</td><td className="align-right bold-pay">8000</td></tr>
                     </tbody>
                   </table>
                 </div>

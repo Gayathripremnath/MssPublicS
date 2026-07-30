@@ -102,7 +102,7 @@ const Students = () => {
           {/* TAB 1: CLASS INCHARGES */}
           {activeTab === "incharges" && (
             <div className="table-section animate-fade-in">
-              <h2>Class Incharges 2025 - 26</h2>
+              <h2>Class Incharges 2026 - 27</h2>
               <div className="table-responsive">
                 <table className="custom-table incharges-table">
                   <thead>

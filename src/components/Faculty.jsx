@@ -253,7 +253,7 @@ const Faculty = () => {
                     <tbody>
                       <tr><td>Office Superintendent</td><td className="align-right bold-pay">42,000 - 60,000</td></tr>
                       <tr><td>Clerk / Accountant</td><td className="align-right bold-pay">13,000 - 25,000</td></tr>
-                      <tr><td>Class IV Staff</td><td className="align-right bold-pay">8000</td></tr>
+                      <tr><td>Class IV Staff</td><td className="align-right bold-pay">8000 - 15000</td></tr>
                     </tbody>
                   </table>
                 </div>

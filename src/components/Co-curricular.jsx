@@ -11,6 +11,7 @@ import pro1 from '../assets/program1.jpg'
 import pro2 from '../assets/program2.jpeg'
 import pro3 from '../assets/program3.jpg'
 import pro4 from '../assets/program4.jpeg'
+import pro5 from '../assets/program5.jpeg'
 
 const CoCurricular = () => {
   // Modal State tracking
@@ -70,7 +71,7 @@ const CoCurricular = () => {
       title: 'Nature Conservations & Eco Protection',
       shortDesc: 'Special programmes are conducting to make the students aware about the importance of conservation of Nature and environment. Our campus is maintained green...',
       fullDesc: 'Special interactive micro-programmes are conducted to instill deep eco-awareness regarding the vital preservation of nature and biodiversity. Our school campus is consciously maintained as an expansive zero-plastic green zone, teaching organic farming habits, waste recycling protocols, and global warming remediation values.',
-      image: nat
+      image: pro5
     }
   ];
 

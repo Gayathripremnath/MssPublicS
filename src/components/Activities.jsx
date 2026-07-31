@@ -4,11 +4,12 @@ import img1 from '../assets/05.jpg';
 import img2 from '../assets/44001.jpg';
 import img3 from '../assets/img3.jpeg';
 import img4 from '../assets/img4.jpg';
+import act from '../assets/activityc.jpeg'
 
 // Replace these placeholder strings with your actual image file paths or imports
 const images = {
   landingBg: img2, 
-  curriculum: img4,
+  curriculum: act,
   training: img3,
   pta:  img1
 };

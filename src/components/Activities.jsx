@@ -30,6 +30,7 @@ const Activities = () => {
           <h1>School Academic Profile & Co-Curricular Activities</h1>
         </div>
       </header>
+      
 
       {/* Main Content Area */}
       <main className="activity-container">

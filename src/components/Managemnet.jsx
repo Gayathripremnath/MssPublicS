@@ -13,29 +13,26 @@ import './Management.css';
 
 const Management = () => {
   // Managing Committee Data
-  const smcMembers = [
-    { sl: "01", name: "P O Hashim", relation: "Ahamed Koya Hajee", role: "Chairman", offPhone: "495 2374584", resPhone: "9846090799" },
-    { sl: "02", name: "A P Kunhamu", relation: "Hussain", role: "Secretary", offPhone: "0495 2731948", resPhone: "" },
-    { sl: "03", name: "Shahila K. T", relation: "Abdul Najeeb", role: "Member (Teacher Of The School)", offPhone: "", resPhone: "9539038638" },
-    { sl: "04", name: "Suja C", relation: "Suresh. S", role: "Member (Teacher Of The School)", offPhone: "", resPhone: "9446432174" },
-    { sl: "05", name: "Shabeer", relation: "Shajila", role: "Parent Member", offPhone: "", resPhone: "9387526910" },
-    { sl: "06", name: "Muhammed Faizy", relation: "Abdul Majeed. T", role: "Parent Member", offPhone: "", resPhone: "9961441080" },
-    { sl: "07", name: "Sheeba Ramdas", relation: "Ramdas", role: "Vedavyasa Vidyalayam", offPhone: "", resPhone: "9344942079" },
-    { sl: "08", name: "T.M. Safia", relation: "P. K. Salim", role: "Member (Teacher Of Other School, Nominated)", offPhone: "", resPhone: "9895991253" },
-    { sl: "09", name: "T. K Chandran", relation: "—", role: "Principal K.V.No.1 (To Be Nominated By Board)", offPhone: "", resPhone: "" },
-    { sl: "10", name: "Sri Mahipal Singh", relation: "—", role: "Principal K.V.No.2 (To Be Nominated By Board)", offPhone: "", resPhone: "" },
-    { sl: "11", name: "Kothoor Muhammed", relation: "Alikunhi", role: "Member", offPhone: "", resPhone: "9446344431" },
-    { sl: "12", name: "P T Moideen Kutty", relation: "Unnimoyi", role: "Member", offPhone: "", resPhone: "9895762660" },
-    { sl: "13", name: "Dr. V M Abdurahiman", relation: "Imbichi Mothi Haji. V", role: "Member", offPhone: "", resPhone: "8547365897" },
-    { sl: "14", name: "C P Kunhu Mohammed", relation: "M. K. C. Aboo Hajee", role: "Member", offPhone: "", resPhone: "9895099990" },
-    { sl: "15", name: "K Muhammed Haris", relation: "K. P Umer Haji", role: "Member", offPhone: "", resPhone: "9847011299" },
-    { sl: "16", name: "R P Ashraf", relation: "Nambyarambathe Ahammed Hajee", role: "Member", offPhone: "", resPhone: "9847000202" },
-    { sl: "17", name: "Prof. K. V. Umar Farooq", relation: "Kunhi Koya. M", role: "Member", offPhone: "", resPhone: "9846777041" },
-    { sl: "18", name: "M. C. Mamu", relation: "Hussain. M.C", role: "Member", offPhone: "", resPhone: "9446466505" },
-    { sl: "19", name: "P P Abdu Raheem", relation: "P. K. Ummer", role: "Member", offPhone: "", resPhone: "9349165092" },
-    { sl: "20", name: "C V Musthafa", relation: "Kunhammed Koya", role: "Treasurer", offPhone: "", resPhone: "9847298684" }
-  ];
-
+ const smcMembers = [
+  { sl: "01", name: "P O Hashim", relation: "Ahamed Koya Hajee", role: "Chairman", offPhone: "0495 2374584", resPhone: "9846090799" },
+  { sl: "02", name: "A P Kunhamu", relation: "Hussain", role: "Secretary", offPhone: "0495 2731948", resPhone: "" },
+  { sl: "03", name: "Shahila K T", relation: "Abdul Najeeb", role: "Member (Teacher Of The School)", offPhone: "", resPhone: "9539036636" },
+  { sl: "04", name: "Suja C", relation: "Suresh S", role: "Member (Teacher Of The School)", offPhone: "", resPhone: "9446432174" },
+  { sl: "05", name: "Anwer Sadath", relation: "Fathima", role: "Parent Member", offPhone: "", resPhone: "9895972364" },
+  { sl: "06", name: "Prajeesh", relation: "Swapna", role: "Parent Member", offPhone: "", resPhone: "9048206164" },
+  { sl: "07", name: "Jyotheeshan M", relation: "...", role: "Vedavyasa Vidyalayam, Malaparamba, Kozhikode", offPhone: "", resPhone: "8086745088" },
+  { sl: "08", name: "Naeem P", relation: "...", role: "Member (Teacher Of Other School, Nominated)", offPhone: "0495 2390111", resPhone: "" },
+  { sl: "09", name: "A P Vinod Kumar", relation: "...", role: "Principal PM Shri Kendriya Vidyalaya No.1 (To Be Nominated By Board)", offPhone: "", resPhone: "8848818171" },
+  { sl: "10", name: "Vijayraj M", relation: "...", role: "Principal PM Shri Kendriya Vidyalaya No.2 (To Be Nominated By Board)", offPhone: "0495 2744200", resPhone: "" },
+  { sl: "11", name: "Niyas Pulikkalath", relation: "Hussain Haji", role: "Member", offPhone: "", resPhone: "9447778402" },
+  { sl: "12", name: "Er. P Mammedkoya", relation: "Kunhahammed", role: "Member", offPhone: "", resPhone: "9847002319" },
+  { sl: "13", name: "N K Mohammed Ali", relation: "Kunhi Pari A V", role: "Member", offPhone: "", resPhone: "9847006869" },
+  { sl: "14", name: "Adv. P M Mohammed Rasly", relation: "Meerannan", role: "Member", offPhone: "", resPhone: "9847001953" },
+  { sl: "15", name: "Sannaf Palakkandy", relation: "Palakkandy Mohammed Koya", role: "Member", offPhone: "", resPhone: "9846158050" },
+  { sl: "16", name: "C V Musthafa", relation: "Kunhammed Koya Haji", role: "Member", offPhone: "", resPhone: "9847298684" },
+  { sl: "17", name: "P O Basheer", relation: "Ahammed Koya Haji", role: "Member", offPhone: "", resPhone: "9349129371" },
+  { sl: "18", name: "F R Khaleel", relation: "M Alikoya", role: "Member", offPhone: "", resPhone: "8089024982" },
+];
   return (
     <div className="mgmt-page-container">
       {/* Top Banner */}

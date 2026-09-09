@@ -233,7 +233,7 @@ const Faculty = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      <tr><td>Principal</td><td className="align-right bold-pay">70,000 - 100,000</td></tr>
+                      <tr><td>Principal</td><td className="align-right bold-pay">70,000 - 1,00,000</td></tr>
                       <tr><td>Vice Principal</td><td className="align-right bold-pay">50,000 - 70,000</td></tr>
                       <tr><td>P.G.T</td><td className="align-right bold-pay">23,000 - 40,000</td></tr>
                       <tr><td>T.G.T</td><td className="align-right bold-pay">18,000 - 35,000</td></tr>

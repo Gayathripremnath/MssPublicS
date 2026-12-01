@@ -73,9 +73,9 @@ const Navbar = ({ isScrolled, isNavHidden, isBannerHidden, isMobileMenuOpen, set
             <li><Link to="/cocurricular">Co-Curricular</Link></li>
             <li><Link to="/students">Students</Link></li>
             <li>
-              <a href="/admission" target="_blank" rel="noopener noreferrer">
-                Online Admission
-              </a>
+          <a href="/admission">
+            Online Admission
+          </a>
             </li>
             <li className="dropdown">
               <Link to="/gallery">Gallery </Link>
@@ -150,7 +150,7 @@ const Navbar = ({ isScrolled, isNavHidden, isBannerHidden, isMobileMenuOpen, set
             <li><Link to="/cocurricular" onClick={toggleMobileMenu}>Co-Curricular</Link></li>
             <li><Link to="/students" onClick={toggleMobileMenu}>Students</Link></li>
             <li>
-              <a href="https://msspublicschool.sactin.com/online" target="_blank" rel="noopener noreferrer">
+              <a href="/admission">
                 Online Admission
               </a>
             </li>

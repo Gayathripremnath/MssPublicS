@@ -1,6 +1,8 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { FaChevronDown, FaAddressCard, FaUserGraduate } from 'react-icons/fa';
+import Admission from './Admission';
+import SeniorAdmission from './SeniorAdmission';
 import './HomePage.css';
 
 const HomePage = () => {
@@ -9,7 +11,7 @@ const HomePage = () => {
       <div className="container">
 
         {/* Admission Banners */}
-        <div id="admission" className="hp-admission-banners">
+        <div className="hp-admission-banners">
 
           {/* Card 1 */}
           <motion.div
@@ -77,6 +79,11 @@ const HomePage = () => {
 
         </div>
       </div>
+
+      <section id="admission" className="hp-admission-section">
+        <Admission />
+        <SeniorAdmission />
+      </section>
     </section>
   );
 };

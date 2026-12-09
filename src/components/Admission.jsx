@@ -101,8 +101,8 @@ import React, { useState, useRef } from 'react';
 
       const templateParams = {
         ...formData,
-        birthCertificateUrl: uploadData.urls.birthCertificate,
-        passportPhotoUrl: uploadData.urls.passportPhoto,
+        birthCertificateUrl: new URL(uploadData.urls.birthCertificate, window.location.origin).href,
+        passportPhotoUrl: new URL(uploadData.urls.passportPhoto, window.location.origin).href,
       };
 
       const res = await emailjs.send(

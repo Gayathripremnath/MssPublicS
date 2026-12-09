@@ -1,8 +1,31 @@
 <?php
-header('Content-Type: application/json');
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type');
+declare(strict_types=1);
+
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+header('Content-Type: application/json; charset=utf-8');
+header('X-Content-Type-Options: nosniff');
+header('Cache-Control: no-store');
+
+function respond(int $status, array $body): void
+{
+    http_response_code($status);
+    echo json_encode($body, JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
+set_error_handler(static function (int $severity, string $message, string $file, int $line): bool {
+    if (!(error_reporting() & $severity)) {
+        return false;
+    }
+
+    throw new ErrorException($message, 0, $severity, $file, $line);
+});
+
+set_exception_handler(static function (Throwable $error): void {
+    error_log('Admission upload failed: ' . $error->getMessage());
+    respond(500, ['success' => false, 'message' => 'The server could not store the documents']);
+});
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(204);
@@ -10,60 +33,100 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
-    exit;
+    respond(405, ['success' => false, 'message' => 'Method not allowed']);
 }
 
-$maxSize = 5 * 1024 * 1024;
-$allowed = [
-    'birthCertificate' => ['pdf' => 'application/pdf', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png'],
-    'passportPhoto' => ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png'],
+$maxFileSize = 5 * 1024 * 1024;
+$maxRequestSize = 11 * 1024 * 1024;
+if (isset($_SERVER['CONTENT_LENGTH']) && (int) $_SERVER['CONTENT_LENGTH'] > $maxRequestSize) {
+    respond(413, ['success' => false, 'message' => 'The total document upload exceeds 10 MB']);
+}
+
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+if ($origin !== '') {
+    $originHost = parse_url($origin, PHP_URL_HOST);
+    $requestHost = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+    if (!is_string($originHost) || strtolower($originHost) !== preg_replace('/:\d+$/', '', $requestHost)) {
+        respond(403, ['success' => false, 'message' => 'Cross-origin uploads are not allowed']);
+    }
+}
+
+$allowedTypes = [
+    'birthCertificate' => [
+        'pdf' => 'application/pdf',
+        'jpg' => 'image/jpeg',
+        'jpeg' => 'image/jpeg',
+        'png' => 'image/png',
+    ],
+    'passportPhoto' => [
+        'jpg' => 'image/jpeg',
+        'jpeg' => 'image/jpeg',
+        'png' => 'image/png',
+    ],
 ];
 
-$uploadDir = __DIR__ . '/uploads/';
-if (!is_dir($uploadDir)) {
-    mkdir($uploadDir, 0755, true);
+$storageDir = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'private_admission_uploads';
+if (!is_dir($storageDir) && !mkdir($storageDir, 0700, true) && !is_dir($storageDir)) {
+    throw new RuntimeException('Unable to create private admission storage');
+}
+if (!is_writable($storageDir)) {
+    throw new RuntimeException('Private admission storage is not writable');
 }
 
-$urls = [];
-foreach ($allowed as $field => $types) {
-    if (!isset($_FILES[$field]) || $_FILES[$field]['error'] !== UPLOAD_ERR_OK) {
-        http_response_code(400);
-        echo json_encode(['success' => false, 'message' => "Missing or invalid $field"]);
-        exit;
+$preparedFiles = [];
+foreach ($allowedTypes as $field => $extensions) {
+    if (!isset($_FILES[$field]) || !is_array($_FILES[$field])) {
+        respond(400, ['success' => false, 'message' => "Missing or invalid $field"]);
     }
+
     $file = $_FILES[$field];
-    if ($file['size'] > $maxSize) {
-        http_response_code(413);
-        echo json_encode(['success' => false, 'message' => "$field exceeds 5 MB"]);
-        exit;
+    if ($file['error'] !== UPLOAD_ERR_OK) {
+        $status = in_array($file['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) ? 413 : 400;
+        respond($status, ['success' => false, 'message' => "Missing or invalid $field"]);
     }
-    $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
-    if (!isset($types[$ext])) {
-        http_response_code(400);
-        echo json_encode(['success' => false, 'message' => "Invalid file type for $field"]);
-        exit;
+    if ($file['size'] > $maxFileSize) {
+        respond(413, ['success' => false, 'message' => "$field exceeds 5 MB"]);
     }
-    $finfo = finfo_open(FILEINFO_MIME_TYPE);
-    $mime = finfo_file($finfo, $file['tmp_name']);
-    finfo_close($finfo);
-    if ($mime !== $types[$ext]) {
-        http_response_code(400);
-        echo json_encode(['success' => false, 'message' => "MIME mismatch for $field"]);
-        exit;
+
+    $extension = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+    if (!isset($extensions[$extension]) || !is_uploaded_file($file['tmp_name'])) {
+        respond(400, ['success' => false, 'message' => "Invalid file for $field"]);
     }
-    $name = bin2hex(random_bytes(16)) . '.' . $ext;
-    $target = $uploadDir . $name;
-    if (!move_uploaded_file($file['tmp_name'], $target)) {
-        http_response_code(500);
-        echo json_encode(['success' => false, 'message' => "Failed to store $field"]);
-        exit;
+
+    $fileInfo = finfo_open(FILEINFO_MIME_TYPE);
+    if ($fileInfo === false) {
+        throw new RuntimeException('The fileinfo extension is unavailable');
     }
-    $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-    $host = $_SERVER['HTTP_HOST'];
-    $base = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/');
-    $urls[$field] = $scheme . '://' . $host . $base . '/uploads/' . $name;
+    $mimeType = finfo_file($fileInfo, $file['tmp_name']);
+    finfo_close($fileInfo);
+    if ($mimeType !== $extensions[$extension]) {
+        respond(400, ['success' => false, 'message' => "Invalid file content for $field"]);
+    }
+
+    $preparedFiles[$field] = $file['tmp_name'];
 }
 
-echo json_encode(['success' => true, 'urls' => $urls]);
+$storedTokens = [];
+$urls = [];
+foreach ($preparedFiles as $field => $temporaryPath) {
+    $token = bin2hex(random_bytes(32));
+    $target = $storageDir . DIRECTORY_SEPARATOR . $token;
+    if (!move_uploaded_file($temporaryPath, $target)) {
+        foreach ($storedTokens as $storedToken) {
+            unlink($storageDir . DIRECTORY_SEPARATOR . $storedToken);
+        }
+        respond(500, ['success' => false, 'message' => "Failed to store $field"]);
+    }
+    if (!chmod($target, 0600)) {
+        unlink($target);
+        foreach ($storedTokens as $storedToken) {
+            unlink($storageDir . DIRECTORY_SEPARATOR . $storedToken);
+        }
+        respond(500, ['success' => false, 'message' => "Failed to secure $field"]);
+    }
+
+    $storedTokens[] = $token;
+    $urls[$field] = '/api/document.php?token=' . $token;
+}
+
+respond(200, ['success' => true, 'urls' => $urls]);

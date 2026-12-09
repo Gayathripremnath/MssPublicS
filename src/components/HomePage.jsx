@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { FaChevronDown, FaAddressCard, FaUserGraduate } from 'react-icons/fa';
 import Admission from './Admission';
@@ -6,6 +6,22 @@ import SeniorAdmission from './SeniorAdmission';
 import './HomePage.css';
 
 const HomePage = () => {
+  const [activeAdmission, setActiveAdmission] = useState(null);
+  const kgCardRef = useRef(null);
+  const seniorCardRef = useRef(null);
+  const admissionSectionRef = useRef(null);
+
+  useEffect(() => {
+    if (activeAdmission) {
+      admissionSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [activeAdmission]);
+
+  const closeAdmission = () => {
+    setActiveAdmission(null);
+    (activeAdmission === 'kg-to-x' ? kgCardRef.current : seniorCardRef.current)?.focus();
+  };
+
   return (
     <section className="hp-welcome-section">
       <div className="container">
@@ -21,10 +37,13 @@ const HomePage = () => {
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
           >
-            <a
-              href="/admission"
-              
+            <button
+              ref={kgCardRef}
+              type="button"
               className="hp-admission-card"
+              aria-expanded={activeAdmission === 'kg-to-x'}
+              aria-controls="homepage-admission-form"
+              onClick={() => setActiveAdmission('kg-to-x')}
             >
               <div className="hp-admission-card-content">
                 <div className="hp-admission-icon-wrapper">
@@ -42,7 +61,7 @@ const HomePage = () => {
                   <FaChevronDown />
                 </span>
               </div>
-            </a>
+            </button>
           </motion.div>
 
           {/* Card 2 */}
@@ -53,10 +72,13 @@ const HomePage = () => {
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.15 }}
           >
-            <a
-              href="/admission"
-              
+            <button
+              ref={seniorCardRef}
+              type="button"
               className="hp-admission-card"
+              aria-expanded={activeAdmission === 'xi-xii'}
+              aria-controls="homepage-admission-form"
+              onClick={() => setActiveAdmission('xi-xii')}
             >
               <div className="hp-admission-card-content">
                 <div className="hp-admission-icon-wrapper">
@@ -74,16 +96,23 @@ const HomePage = () => {
                   <FaChevronDown />
                 </span>
               </div>
-            </a>
+            </button>
           </motion.div>
 
         </div>
       </div>
 
-      <section id="admission" className="hp-admission-section">
-        <Admission />
-        <SeniorAdmission />
-      </section>
+      {activeAdmission && (
+        <section
+          ref={admissionSectionRef}
+          id="homepage-admission-form"
+          className="hp-admission-section"
+        >
+          {activeAdmission === 'kg-to-x'
+            ? <Admission onClose={closeAdmission} />
+            : <SeniorAdmission onClose={closeAdmission} />}
+        </section>
+      )}
     </section>
   );
 };

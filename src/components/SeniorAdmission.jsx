@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import './Senior.css';
 
-const SeniorAdmission = () => {
+const SeniorAdmission = ({ onClose }) => {
   const [formData, setFormData] = useState({
     nameInFull: '',
     dob: '',
@@ -62,6 +62,11 @@ const SeniorAdmission = () => {
 
   return (
     <div className="sr-admission-container">
+      {onClose && (
+        <button type="button" className="hp-admission-form-close" onClick={onClose}>
+          Close
+        </button>
+      )}
       {/* Top Main Heading block */}
       <div className="sr-form-header">
         <div className="sr-header-icon">

@@ -16,8 +16,19 @@
   z-index: 10;
 }
 
+.hp-admission-card-wrapper {
+  flex: 1;
+  min-width: 0;
+}
+
 .hp-admission-card {
   display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
   text-decoration: none;
   flex: 1;
   background-color: var(--white);
@@ -27,6 +38,33 @@
   overflow: visible;
   transition: all 0.3s ease;
   padding-bottom: 25px;
+}
+
+.hp-admission-card:focus-visible,
+.hp-admission-form-close:focus-visible {
+  outline: 3px solid var(--primary-color);
+  outline-offset: 3px;
+}
+
+.hp-admission-section {
+  scroll-margin-top: 100px;
+}
+
+.hp-admission-form-close {
+  display: block;
+  margin: 0 0 20px auto;
+  padding: 8px 18px;
+  border: 1px solid var(--primary-color);
+  border-radius: 4px;
+  background-color: var(--white);
+  color: var(--primary-color);
+  font: inherit;
+  cursor: pointer;
+}
+
+.hp-admission-form-close:hover {
+  background-color: var(--primary-color);
+  color: var(--white);
 }
 
 /* Background lined pattern watermark in bottom left corner */

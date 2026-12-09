@@ -11,7 +11,7 @@ npm ci
 npm run build
 ```
 
-Vite writes the deployable site to `dist`. The `public` directory is copied into that output, including `.htaccess` and `api/upload.php` / `api/document.php`.
+Vite writes the deployable site to `dist`. The `public` directory is copied into that output, including `.htaccess`, `api/upload.php`, `api/document.php`, and `api/uploads/.htaccess`.
 
 ## Upload to Hostinger
 
@@ -27,9 +27,9 @@ Vite writes the deployable site to `dist`. The `public` directory is copied into
 5. In hPanel's PHP configuration for the domain, select PHP 8.1 or later and enable the `fileinfo` extension.
 6. Set PHP upload limits high enough for two 5 MB files: `upload_max_filesize=6M` and `post_max_size=12M`. If Hostinger exposes `max_file_uploads`, set it to at least `2`.
 7. Ensure PHP can create and write to the directory adjacent to `public_html` named `private_admission_uploads`. The API creates it automatically with private permissions. If creating it manually, use permissions `750` and ensure the website's PHP user owns it. Do not put this directory under `public_html`.
-8. Enable HTTPS for the domain. The form and API should use the same origin; the React code submits to `/api/upload.php`.
+8. Enable HTTPS for the domain. The React app uploads to `/api/upload.php` and then sends the form details and returned document links through the existing EmailJS service.
 
-The PHP API stores uploaded files outside the public web root. EmailJS receives same-origin links at `/api/document.php?token=...`; each high-entropy token grants access to that specific document. Do not remove or expose the private storage directory.
+The PHP API only stores the uploaded documents outside the public web root and returns private tokenized links at `/api/document.php?token=...`. The browser then sends all admission form fields and both links through EmailJS to the address configured in the EmailJS template. Do not remove or expose the private storage directory.
 
 ## Verify the live deployment
 
@@ -41,7 +41,7 @@ https://<your-domain>/api/upload.php
 
 A browser `GET` should return HTTP 405 with a JSON body such as `{"success":false,"message":"Method not allowed"}` and `Content-Type: application/json`. It must not return `<?php` source or the React `index.html`. If it does, the files are in the wrong document root or PHP is not enabled for that domain; do not test admissions until Hostinger fixes the PHP handler.
 
-Then submit the Admission form with valid test documents. Confirm the upload request returns HTTP 200 JSON with both document URLs, both links open the corresponding documents, and the EmailJS message contains the links. Remove test submissions/documents after verification.
+Then submit the Admission form with valid test documents. Confirm the upload request returns HTTP 200 JSON with `success: true` and links for both documents; then verify the EmailJS request succeeds and the school receives the admission email with the form fields and both links. Remove test submissions/documents after verification.
 
 ## Local development
 

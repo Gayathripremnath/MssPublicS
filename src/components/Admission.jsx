@@ -1,8 +1,8 @@
 import React, { useState, useRef } from 'react';
   import './Admission.css';
-  import emailjs from "@emailjs/browser";
+  import emailjs from '@emailjs/browser';
 
-  const Admission = () => {
+  const Admission = ({ onClose }) => {
     const [formData, setFormData] = useState({
       nameOfPupil: '',
       sex: '',
@@ -85,17 +85,29 @@ import React, { useState, useRef } from 'react';
       formDataUpload.append('birthCertificate', files.birthCertificate);
       formDataUpload.append('passportPhoto', files.passportPhoto);
 
-      const uploadRes = await fetch('/api/upload.php', {
+      const uploadRes = await fetch('https://msspublicschool.org/api/upload.php', {
         method: 'POST',
         body: formDataUpload,
       });
       const contentType = uploadRes.headers.get('content-type') || '';
       if (!uploadRes.ok || !contentType.includes('application/json')) {
         const text = await uploadRes.text();
-        throw new Error(`Upload endpoint failed (${uploadRes.status}): ${text.slice(0, 120)}`);
+        let message = `Upload endpoint failed (${uploadRes.status}): ${text.slice(0, 120)}`;
+        if (contentType.includes('application/json')) {
+          try {
+            message = JSON.parse(text).message || message;
+          } catch {
+            // Fall back to the response text when the server sends invalid JSON.
+          }
+        }
+        throw new Error(message);
       }
       const uploadData = await uploadRes.json();
-      if (!uploadRes.ok || !uploadData.success) {
+      if (
+        !uploadData.success ||
+        typeof uploadData.urls?.birthCertificate !== 'string' ||
+        typeof uploadData.urls?.passportPhoto !== 'string'
+      ) {
         throw new Error(uploadData.message || 'Document upload failed');
       }
 
@@ -105,15 +117,21 @@ import React, { useState, useRef } from 'react';
         passportPhotoUrl: new URL(uploadData.urls.passportPhoto, window.location.origin).href,
       };
 
-      const res = await emailjs.send(
-        "service_p0k0zep",
-        "template_3x4t0tg",
-        templateParams,
-        "0T28wW4vZ4bXYRdPk"
-      );
-        console.log("SUCCESS", res);
+      try {
+        await emailjs.send(
+          'service_p0k0zep',
+          'template_3x4t0tg',
+          templateParams,
+          '0T28wW4vZ4bXYRdPk'
+        );
+      } catch (error) {
+        console.error('EmailJS send failed', error);
+        throw new Error('Documents uploaded, but the admission email could not be sent. Please try again.');
+      }
+
         alert("Form sent successfully");
         formRef.current.reset();
+        setFiles({ birthCertificate: null, passportPhoto: null });
         setFormData({
           nameOfPupil: '',
           sex: '',
@@ -153,7 +171,7 @@ import React, { useState, useRef } from 'react';
         setIsCaptchaChecked(false);
       } catch (err) {
         console.error("FAILED", err);
-        alert("Failed to send form");
+        alert(err instanceof Error ? err.message : "Failed to send form");
       } finally {
         setIsSubmitting(false);
       }
@@ -161,6 +179,11 @@ import React, { useState, useRef } from 'react';
 
     return (
       <div className="admission-container">
+        {onClose && (
+          <button type="button" className="hp-admission-form-close" onClick={onClose}>
+            Close
+          </button>
+        )}
         <div className="form-header">
           <div className="header-icon">
             {/* Document Layout SVG Icon */}

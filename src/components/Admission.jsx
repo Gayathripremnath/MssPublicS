@@ -1,4 +1,4 @@
-  import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
   import './Admission.css';
   import emailjs from "@emailjs/browser";
 
@@ -43,26 +43,28 @@
       whetherInoculated: '',
     });
 
-    const [files, setFiles] = useState({
-      birthCertificate: null,
-      passportPhoto: null,
-    });
-
     const [isCaptchaChecked, setIsCaptchaChecked] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const formRef = useRef(null);
 
     const handleInputChange = (e) => {
       const { name, value } = e.target;
       setFormData((prev) => ({ ...prev, [name]: value }));
     };
 
+    const [files, setFiles] = useState({
+    birthCertificate: null,
+    passportPhoto: null,
+  });
+
+    
+
     const handleFileChange = (e) => {
       const { name, files: uploadedFiles } = e.target;
       setFiles((prev) => ({ ...prev, [name]: uploadedFiles[0] }));
     };
 
-    
-
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
       e.preventDefault();
 
       if (!isCaptchaChecked) {
@@ -70,20 +72,48 @@
         return;
       }
 
+      if (!files.birthCertificate || !files.passportPhoto) {
+        alert("Please upload both required documents");
+        return;
+      }
+
+      if (!formRef.current) return;
+
+      setIsSubmitting(true);
+      try {
+      const formDataUpload = new FormData();
+      formDataUpload.append('birthCertificate', files.birthCertificate);
+      formDataUpload.append('passportPhoto', files.passportPhoto);
+
+      const uploadRes = await fetch('/api/upload.php', {
+        method: 'POST',
+        body: formDataUpload,
+      });
+      const contentType = uploadRes.headers.get('content-type') || '';
+      if (!uploadRes.ok || !contentType.includes('application/json')) {
+        const text = await uploadRes.text();
+        throw new Error(`Upload endpoint failed (${uploadRes.status}): ${text.slice(0, 120)}`);
+      }
+      const uploadData = await uploadRes.json();
+      if (!uploadRes.ok || !uploadData.success) {
+        throw new Error(uploadData.message || 'Document upload failed');
+      }
+
       const templateParams = {
         ...formData,
+        birthCertificateUrl: uploadData.urls.birthCertificate,
+        passportPhotoUrl: uploadData.urls.passportPhoto,
       };
 
-      emailjs.send(
+      const res = await emailjs.send(
         "service_p0k0zep",
         "template_3x4t0tg",
         templateParams,
         "0T28wW4vZ4bXYRdPk"
-      )
-      .then((res) => {
+      );
         console.log("SUCCESS", res);
         alert("Form sent successfully");
-
+        formRef.current.reset();
         setFormData({
           nameOfPupil: '',
           sex: '',
@@ -120,18 +150,13 @@
           siblingsInInstitution: '',
           whetherInoculated: '',
         });
-
-        setFiles({
-          birthCertificate: null,
-          passportPhoto: null,
-        });
-
         setIsCaptchaChecked(false);
-      })
-      .catch((err) => {
-        console.log("FAILED", err);
+      } catch (err) {
+        console.error("FAILED", err);
         alert("Failed to send form");
-      });
+      } finally {
+        setIsSubmitting(false);
+      }
     };
 
     return (
@@ -150,7 +175,7 @@
           <h1 className="form-title">Application Form for Admission</h1>
         </div>
 
-        <form onSubmit={handleSubmit} className="admission-form">
+        <form ref={formRef} onSubmit={handleSubmit} className="admission-form">
           
           {/* SECTION 1: Personal Details */}
           <div className="form-grid">
@@ -383,7 +408,7 @@
             </div>
           </div>
 
-          <button type="submit" className="submit-btn">submit</button>
+          <button type="submit" className="submit-btn" disabled={isSubmitting}>{isSubmitting ? 'Submitting...' : 'submit'}</button>
 
         </form>
       </div>

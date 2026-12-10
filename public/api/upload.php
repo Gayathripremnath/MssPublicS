@@ -27,7 +27,26 @@ set_exception_handler(static function (Throwable $error): void {
     respond(500, ['success' => false, 'message' => 'The server could not store the documents']);
 });
 
+$allowedOrigins = [
+    'http://localhost:5173',
+    'https://msspublicschool.org',
+    'https://www.msspublicschool.org',
+];
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+header('Vary: Origin');
+
+if ($origin !== '' && !in_array($origin, $allowedOrigins, true)) {
+    respond(403, ['success' => false, 'message' => 'Cross-origin uploads are not allowed']);
+}
+
+if ($origin !== '') {
+    header('Access-Control-Allow-Origin: ' . $origin);
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    header('Access-Control-Allow-Methods: POST, OPTIONS');
+    header('Access-Control-Allow-Headers: Content-Type');
+    header('Access-Control-Max-Age: 600');
     http_response_code(204);
     exit;
 }
@@ -40,15 +59,6 @@ $maxFileSize = 5 * 1024 * 1024;
 $maxRequestSize = 11 * 1024 * 1024;
 if (isset($_SERVER['CONTENT_LENGTH']) && (int) $_SERVER['CONTENT_LENGTH'] > $maxRequestSize) {
     respond(413, ['success' => false, 'message' => 'The total document upload exceeds 10 MB']);
-}
-
-$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-if ($origin !== '') {
-    $originHost = parse_url($origin, PHP_URL_HOST);
-    $requestHost = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
-    if (!is_string($originHost) || strtolower($originHost) !== preg_replace('/:\d+$/', '', $requestHost)) {
-        respond(403, ['success' => false, 'message' => 'Cross-origin uploads are not allowed']);
-    }
 }
 
 $allowedTypes = [

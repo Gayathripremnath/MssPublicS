@@ -47,7 +47,7 @@ const Footer = () => {
             <div className="footer-widget-content">
               <ul>
                 <li><a href="/about">About Us</a></li>
-                <li><a href="/admission">Admissions</a></li>
+                <li><a href="https://msspublicschool.org/admission_form_01/">Admissions</a></li>
                 <li><a href="/activities">Academics</a></li>
                 <li><a href="/facilities">Facilities</a></li>
                 <li><a href="/gallery">Gallery</a></li>

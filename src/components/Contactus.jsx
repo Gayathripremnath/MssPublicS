@@ -1,16 +1,21 @@
 import React, { useState } from 'react';
 import { Mail, Phone, MapPin, GraduationCap, MessageSquareCode } from 'lucide-react';
+import emailjs from '@emailjs/browser';
 import './Contactus.css';
 
+const initialFormData = {
+  name: '',
+  email: '',
+  phone: '',
+  inquiryType: 'general',
+  message: '',
+  saveInfo: false
+};
+
 const ContactUs = () => {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    inquiryType: 'general',
-    message: '',
-    saveInfo: false
-  });
+  const [formData, setFormData] = useState(initialFormData);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submissionResult, setSubmissionResult] = useState(null);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -20,19 +25,46 @@ const ContactUs = () => {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log('Form Data Submitted:', formData);
-    alert(`Thank you ${formData.name}! Your ${formData.inquiryType} request has been submitted successfully.`);
-    
-    setFormData({
-      name: '',
-      email: '',
-      phone: '',
-      inquiryType: 'general',
-      message: '',
-      saveInfo: false
-    });
+    setIsSubmitting(true);
+    setSubmissionResult(null);
+
+    try {
+      await emailjs.send(
+        'service_p0k0zep',
+        'template_5mwez9q',
+        {
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          inquiryType: formData.inquiryType,
+          message: formData.message,
+          to_email: 'msspublicschool@gmail.com'
+        },
+        '0T28wW4vZ4bXYRdPk'
+      );
+
+      setSubmissionResult({
+        type: 'success',
+        message: 'Thank you! Your message has been sent successfully. Our team will contact you soon.'
+      });
+      setFormData({ ...initialFormData });
+    } catch (error) {
+      const errorText = error && typeof error === 'object'
+        ? ('text' in error && error.text) || ('message' in error && error.message) || 'Unknown EmailJS error'
+        : String(error);
+      const errorStatus = error && typeof error === 'object' && 'status' in error
+        ? ` (EmailJS ${error.status})`
+        : '';
+
+      setSubmissionResult({
+        type: 'error',
+        message: `Message could not be sent${errorStatus}: ${errorText}`
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -183,7 +215,17 @@ const ContactUs = () => {
               <label htmlFor="saveInfo">Save my name & email into browser for the next time I comment</label>
             </div>
 
-            <button type="submit" className="school-submit-btn">Submit Form Now</button>
+            <button type="submit" className="school-submit-btn" disabled={isSubmitting}>
+              {isSubmitting ? 'Sending...' : 'Submit Form Now'}
+            </button>
+            {submissionResult && (
+              <p
+                className={`contact-submission-message ${submissionResult.type}`}
+                role={submissionResult.type === 'error' ? 'alert' : 'status'}
+              >
+                {submissionResult.message}
+              </p>
+            )}
           </form>
         </div>
 
